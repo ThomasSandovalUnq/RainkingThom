@@ -122,7 +122,6 @@ const CONFIG = {
 const PLAYERS = { a: CONFIG.PLAYER_A, b: CONFIG.PLAYER_B };
 const USE_CLOUD = Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
 
-// ---- Almacenamiento en Supabase (REST, sin librerías) ----
 const SupabaseStore = {
   url(extra = "") { return `${CONFIG.SUPABASE_URL}/rest/v1/games${extra}`; },
   headers() {
@@ -150,7 +149,6 @@ const SupabaseStore = {
   },
 };
 
-// ---- Modo local (si no configuraste Supabase) ----
 const LocalStore = {
   KEY: "notas-juegos-v1",
   load() { return JSON.parse(localStorage.getItem(this.KEY) || "[]"); },
@@ -178,7 +176,6 @@ const LocalStore = {
 const store = USE_CLOUD ? SupabaseStore : LocalStore;
 let games = [];
 
-// ---- Imagen: se redimensiona para que la base no pese mucho ----
 function readImage(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -198,7 +195,6 @@ function readImage(file) {
   });
 }
 
-// ---- Utilidades ----
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -221,7 +217,6 @@ function showStatus(msg, isErr = false) {
   el.style.color = isErr ? "#ff6b6b" : "";
 }
 
-// ---- Render ----
 function reviewBox(who, g) {
   const score = g[`score_${who}`];
   const text = g[`review_${who}`];
@@ -274,14 +269,13 @@ function renderList() {
   $("list").innerHTML = rows.map(renderGame).join("");
 }
 
-// ---- Carga de datos ----
 async function loadAll() {
   try {
     games = await store.list();
     renderList();
     showStatus(USE_CLOUD
-      ? "Conectado a Supabase: las notas se comparten entre ustedes."
-      : "Modo local: las notas solo se guardan en este navegador. Configurá Supabase para compartirlas.");
+      ? "CARGA, PAPOI"
+      : "PAPOI");
   } catch (err) {
     showStatus("Error al cargar: " + err.message, true);
   }
@@ -313,7 +307,7 @@ $("form").addEventListener("submit", async e => {
     return;
   }
 
-  // Si el juego ya existe, se agrega/actualiza solo la nota de quien carga.
+  
   const existing = games.find(g => g.title.trim().toLowerCase() === title.toLowerCase());
   const btn = $("saveBtn");
   btn.disabled = true;
@@ -379,7 +373,7 @@ $("image").addEventListener("change", () => {
 
 $("search").addEventListener("input", renderList);
 
-// ---- Inicio ----
+
 $("who").innerHTML =
   `<option value="a">${esc(PLAYERS.a)}</option><option value="b">${esc(PLAYERS.b)}</option>`;
 loadAll();
