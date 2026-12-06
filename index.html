@@ -60,6 +60,14 @@
   <section class="panel">
     <h2>Cargar nota</h2>
     <form id="form" class="form-grid">
+      <div class="full">
+        <label for="secretKey">Clave para publicar o borrar</label>
+        <input id="secretKey" type="password" required placeholder="Ingresá la clave compartida" />
+      </div>
+      <div class="full">
+        <button class="btn-primary" id="saveBtn" type="submit">Guardar</button>
+        <div class="error" id="formError"></div>
+      </div>
       <div>
         <label for="title">Juego</label>
         <input id="title" required maxlength="120" placeholder="Ej: Elden Ring" />
@@ -125,11 +133,13 @@ const USE_CLOUD = Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
 const SupabaseStore = {
   url(extra = "") { return `${CONFIG.SUPABASE_URL}/rest/v1/games${extra}`; },
   headers() {
+    const key = $("secretKey")?.value.trim() || localStorage.getItem("rainking-key") || "";
     return {
       "apikey": CONFIG.SUPABASE_ANON_KEY,
       "Authorization": `Bearer ${CONFIG.SUPABASE_ANON_KEY}`,
       "Content-Type": "application/json",
       "Prefer": "return=representation",
+      "x-edit-key": key,
     };
   },
   async req(url, options = {}) {
@@ -280,6 +290,11 @@ async function loadAll() {
     showStatus("Error al cargar: " + err.message, true);
   }
 }
+
+  $("secretKey").value = localStorage.getItem("rainking-key") || "";
+$("secretKey").addEventListener("input", e => {
+  localStorage.setItem("rainking-key", e.target.value.trim());
+});
 
 // ---- Eventos ----
 $("form").addEventListener("submit", async e => {
