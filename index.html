@@ -369,9 +369,21 @@ $("form").addEventListener("submit", async e => {
 $("list").addEventListener("click", async e => {
   const btn = e.target.closest("button[data-id]");
   if (!btn) return;
+
+  const key = $("secretKey")?.value.trim() || localStorage.getItem("rainking-key") || "";
+  if (!key) {
+    alert("Ingresá la clave arriba antes de eliminar un juego.");
+    $("secretKey")?.focus();
+    return;
+  }
+
   if (!confirm("¿Eliminar este juego?")) return;
   try {
-    await store.remove(btn.dataset.id);
+    const deleted = await store.remove(btn.dataset.id);
+    if (!deleted || deleted.length === 0) {
+      showStatus("Clave incorrecta: no se pudo eliminar el juego.", true);
+      return;
+    }
     await loadAll();
   } catch (err) {
     showStatus("Error al eliminar: " + err.message, true);
